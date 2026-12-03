@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Embed test page: Flowchart 1</title>
+<meta name="description" content="Test page for checking that the mortality data flowcharts and tools load from GitHub Pages and embed in GitBook.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Embed test page: Flowchart 1">
+<meta property="og:description" content="Test page for checking that the mortality data flowcharts and tools load from GitHub Pages and embed in GitBook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f7f8; --surface:#ffffff; --ink:#15262e; --ink-soft:#52656d; --line:#cdd8dc;
+    --q:#1b57c7; --q-tint:#e6eefc; --e:#0c6b5f; --e-tint:#dcf2ed; --focus:#1b57c7;
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#17191a; --surface:#202324; --ink:#e8eced; --ink-soft:#a3b0b4; --line:#3a4143;
+      --q:#8db3ff; --q-tint:#22304d; --e:#6fd6c4; --e-tint:#17352f; --focus:#8db3ff; color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#17191a; --surface:#202324; --ink:#e8eced; --ink-soft:#a3b0b4; --line:#3a4143;
+    --q:#8db3ff; --q-tint:#22304d; --e:#6fd6c4; --e-tint:#17352f; --focus:#8db3ff; color-scheme:dark;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-family:var(--serif); font-weight:600; font-size:clamp(1.6rem,4vw,2.1rem); line-height:1.15; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-family:var(--serif); font-weight:600; font-size:1.25rem; margin:0 0 8px; }
+  p { margin:0 0 10px; }
+  .soft { color:var(--ink-soft); }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin:16px 0; }
+  .btn { font:inherit; font-weight:500; font-size:.95rem; cursor:pointer; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); text-decoration:none; display:inline-block; }
+  .btn:hover { border-color:var(--ink-soft); }
+  .btn[aria-pressed="true"] { background:var(--q-tint); border-color:var(--q); color:var(--q); }
+  .btn.primary { background:var(--q); border-color:var(--q); color:#fff; }
+  :root[data-theme="dark"] .btn.primary { color:#0d1b36; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color:#0d1b36; } }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .urlbox { display:flex; gap:8px; flex-wrap:wrap; }
+  .urlbox code { flex:1 1 320px; min-width:0; overflow-wrap:anywhere; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:.9rem; }
+  .status { min-height:1.5em; color:var(--e); font-weight:500; font-size:.92rem; margin:6px 0 0; }
+  .stage { overflow:auto; background:var(--bg); border:1px dashed var(--line); border-radius:12px; padding:12px; margin-top:12px; }
+  .frame-wrap { margin:0 auto; max-width:100%; transition:width .15s; }
+  iframe { width:100%; height:880px; border:1px solid var(--line); border-radius:10px; background:var(--surface); display:block; }
+  ol.steps { margin:6px 0 0; padding-left:22px; } ol.steps li { margin-bottom:6px; }
+  ul.links { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; }
+  ul.links a { color:var(--q); }
+  :focus-visible { outline:3px solid var(--focus); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce) { .frame-wrap { transition:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Embed test page: Flowchart 1</h1>
+  <p class="soft">Use this page to check that Flowchart 1 loads from this site and to get the exact address to paste into a GitBook Embed block.</p>
+
+  <section class="panel" aria-labelledby="h-url">
+    <h2 id="h-url">1. The address to embed</h2>
+    <div class="urlbox">
+      <code id="url">Loading…</code>
+      <button class="btn primary" id="copy" type="button">Copy address</button>
+      <a class="btn" id="open" href="flowchart-1-fact-of-death.html" target="_blank" rel="noopener">Open in a new tab</a>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="soft" style="margin-top:6px">If this page says the address starts with <b>file://</b>, you are viewing it from your computer, not from GitHub Pages yet.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-prev">
+    <h2 id="h-prev">2. Preview at different widths</h2>
+    <p class="soft">GitBook pages are narrower than a full browser window. Check that the flowchart reads well at each width.</p>
+    <div class="row" role="group" aria-label="Preview width">
+      <button class="btn" type="button" data-w="100%" aria-pressed="true">Full width</button>
+      <button class="btn" type="button" data-w="720px" aria-pressed="false">GitBook page (720 px)</button>
+      <button class="btn" type="button" data-w="390px" aria-pressed="false">Phone (390 px)</button>
+    </div>
+    <div class="stage"><div class="frame-wrap" id="fw"><iframe id="prev" src="flowchart-1-fact-of-death.html" title="Flowchart 1 preview" loading="lazy"></iframe></div></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-check">
+    <h2 id="h-check">3. Check it embeds in GitBook</h2>
+    <ol class="steps">
+      <li>Go to <a href="https://iframely.com/try" target="_blank" rel="noopener">iframely.com/try</a>, paste the address from step 1 and run it. GitBook uses this service to embed web addresses, so it shows what GitBook is likely to display.</li>
+      <li>In a GitBook page, add an Embed block (or paste the address into an empty block and press Enter).</li>
+      <li>If you see the live flowchart, click through a full route and check Back, Start over and the help button.</li>
+      <li>If you only see a link card, the address is not being embedded as a live page. See the README for options.</li>
+    </ol>
+  </section>
+
+  <section class="panel" aria-labelledby="h-all">
+    <h2 id="h-all">All pages on this site</h2>
+    <ul class="links">
+      <li><a href="flowchart-1-fact-of-death.html">Flowchart 1: Fact of death</a></li>
+      <li><a href="flowchart-2-cause-of-death-mccd.html">Flowchart 2: Cause of death (MCCD)</a></li>
+      <li><a href="flowchart-3a-cause-of-death-ccva.html">Flowchart 3a: Verbal autopsy (CCVA)</a></li>
+      <li><a href="flowchart-3b-cause-of-death-pcva.html">Flowchart 3b: Verbal autopsy (PCVA)</a></li>
+      <li><a href="mortality-data.html">0.1 Mortality data</a></li>
+      <li><a href="population-data.html">0.2 Population data</a></li>
+      <li><a href="summary-stats.html">0.3 Summary statistics</a></li>
+      <li><a href="age-redistribution.html">A2 Age redistribution</a></li>
+      <li><a href="completeness-adair-lopez.html">A3 Calculating completeness</a></li>
+      <li><a href="adjustment.html">A4 Adjustment</a></li>
+    </ul>
+  </section>
+</div>
+<script>
+(function () {
+  var target = new URL('flowchart-1-fact-of-death.html', location.href).href;
+  var codeEl = document.getElementById('url');
+  codeEl.textContent = target;
+  var status = document.getElementById('status');
+  function say(m) { status.textContent = m; clearTimeout(say.t); say.t = setTimeout(function () { status.textContent = ''; }, 5000); }
+  document.getElementById('copy').addEventListener('click', function () {
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = target; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); say(ok ? 'Address copied.' : 'Copy was blocked. Select the address and copy it by hand.');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(target).then(function () { say('Address copied.'); }, fallback);
+    } else fallback();
+  });
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-w]'));
+  var fw = document.getElementById('fw');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      fw.style.width = b.getAttribute('data-w');
+    });
+  });
+})();
+</script>
+</body>
+</html>
