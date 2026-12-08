@@ -61,8 +61,8 @@
   .lane:nth-child(odd) { background: var(--lane-a); }
   .lane:nth-child(even) { background: var(--lane-b); }
   .lane-label { border-right: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 14px 0; }
-  .lane-label span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-weight: 600; font-size: 1.05rem; white-space: nowrap; }
-  .lane-label small { font-family: var(--sans); font-weight: 400; font-size: 0.8rem; color: var(--ink-soft); margin-top: 6px; }
+  .lane-label span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-weight: 600; font-size: 1.05rem; white-space: nowrap; line-height: 1.25; }
+  .lane-label small { font-family: var(--sans); font-weight: 400; font-size: 0.8rem; color: var(--ink-soft); }
   .lane-body { padding: 16px; min-width: 0; }
   .lane-note { margin: 0; color: var(--ink-soft); font-size: 0.92rem; padding: 4px 0; }
   .lane.is-idle .lane-label span { color: var(--ink-soft); }
@@ -87,6 +87,13 @@
   .answer { margin-left: auto; flex: none; font-size: 0.85rem; font-weight: 600; background: var(--c); color: #fff; border-radius: 999px; padding: 1px 10px; }
   :root[data-theme="dark"] .answer { color: #0d1b36; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .answer { color: #0d1b36; } }
+  button.answer { font-family: inherit; line-height: inherit; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  button.answer:hover { filter: brightness(1.12); }
+  button.answer .pen { font-weight: 400; }
+  .card.stale { opacity: 0.4; filter: grayscale(1); }
+  .btn.chosen { box-shadow: 0 0 0 3px color-mix(in srgb, var(--q) 35%, transparent); }
+  .btn-link { font: inherit; font-size: 0.95rem; background: none; border: 0; padding: 8px 6px; cursor: pointer; color: var(--ink-soft); text-decoration: underline; }
+  .btn-link:hover { color: var(--ink); }
   .hint { margin: 6px 0 0; font-size: 0.88rem; color: var(--ink-soft); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .done-note { margin: 8px 0 0; font-size: 0.9rem; font-weight: 600; color: var(--e); }
@@ -103,7 +110,6 @@
     .lane { grid-template-columns: 1fr; }
     .lane-label { border-right: 0; border-bottom: 1px solid var(--line); justify-content: flex-start; padding: 10px 16px; gap: 10px; }
     .lane-label span { writing-mode: horizontal-tb; transform: none; }
-    .lane-label small { margin-top: 0; }
     .lane-body { padding: 12px; }
     .row { flex-wrap: wrap; }
     .answer { margin-left: 0; }
@@ -145,6 +151,7 @@
     <li>Answer each question with the button that matches your data. Choose <b>No / unsure</b> if you can’t confirm.</li>
     <li>Orange boxes are techniques to apply. Select the button once you have noted them.</li>
     <li>Green boxes are endpoints. They tell you which questions of the data usability statement to complete.</li>
+    <li>To change an answer, select it on its question (for example <b>Yes ✎</b>). The question reopens and the steps after it are greyed out. Choose a different answer to change your route from there, or <b>Cancel</b> to keep your route.</li>
     <li><b>Back</b> undoes your last answer. <b>Start over</b> clears the whole route. <b>Show all steps</b> shows the questions you have not reached as dashed boxes.</li>
   </ul>
   <button class="btn primary" id="closeHelp" type="button">Got it</button>
@@ -161,23 +168,33 @@
   var showAll = false;
   var chart = document.getElementById("chart");
   var focusCurrent = false;
+  var reopenIdx = null; // index in path of a question reopened to change its answer
 
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-  function cardHTML(n, state, answer) {
-    var cur = state === "current", done = state === "done", ghost = state === "ghost";
-    var cls = "card " + n.type + (cur ? " current" : "") + (done ? " done" : "") + (ghost ? " ghost" : "");
-    var h = '<div class="' + cls + '"' + (cur ? ' tabindex="-1" id="current-card"' : "") + ">";
+  function cardHTML(n, state, answer, idx) {
+    var reopened = state === "reopen", stale = state === "stale";
+    var cur = state === "current" || reopened, done = state === "done" || stale, ghost = state === "ghost";
+    var cls = "card " + n.type + (cur ? " current" : "") + (done ? " done" : "") + (ghost ? " ghost" : "") + (stale ? " stale" : "");
+    var h = '<div class="' + cls + '"' + (cur ? ' tabindex="-1" id="current-card"' : "") + (stale ? ' aria-hidden="true"' : "") + ">";
     if (n.type === "question") {
       h += '<div class="row"><span class="id">Q' + esc(n.id) + '</span><p class="txt">' + esc(n.text) + "</p>";
-      if (done && answer) h += '<span class="answer">' + esc(answer) + "</span>";
+      if (done && answer) {
+        if (stale) h += '<span class="answer">' + esc(answer) + "</span>";
+        else h += '<button type="button" class="answer" data-reopen="' + idx + '" title="Change answer" aria-label="Change answer to Q' +
+          esc(n.id) + ' (currently ' + esc(answer) + ')">' + esc(answer) + ' <span class="pen" aria-hidden="true">✎</span></button>';
+      }
       h += "</div>";
       if (cur) {
         if (n.hint) h += '<p class="hint">' + esc(n.hint) + "</p>";
+        if (reopened) h += '<p class="hint">Choose an answer. A different answer changes your route from here.</p>';
         h += '<div class="actions">';
         n.options.forEach(function (o, i) {
-          h += '<button type="button" class="btn ' + (i === 0 ? "primary" : "") + '" data-answer="' + i + '">' + esc(o.label) + "</button>";
+          var chosen = reopened && o.label === answer;
+          h += '<button type="button" class="btn ' + (i === 0 ? "primary" : "") + (chosen ? " chosen" : "") + '" data-answer="' + i + '"' +
+            (chosen ? ' aria-pressed="true"' : "") + ">" + (chosen ? "✓ " : "") + esc(o.label) + "</button>";
         });
+        if (reopened) h += '<button type="button" class="btn-link" data-cancel="1">Cancel</button>';
         h += "</div>";
       }
     } else if (n.type === "technique") {
@@ -197,7 +214,7 @@
       if (cur) h += '<p class="done-note">Route complete</p>';
     } else {
       h += '<p class="tag">Start</p><p class="txt">' + esc(n.text) + "</p>";
-      if (cur) h += '<div class="actions"><button type="button" class="btn primary" data-continue="1">Data are cleaned</button></div>';
+      if (cur) h += '<div class="actions"><button type="button" class="btn primary" data-continue="1">My data are clean</button></div>';
       if (done) h += '<p class="hint">Data cleaned</p>';
     }
     return h + "</div>";
@@ -207,7 +224,8 @@
     var last = path[path.length - 1];
     var lastNode = BY_ID[last.id];
     var complete = lastNode.type === "endpoint";
-    var currentLane = lastNode.lane;
+    var activeIdx = reopenIdx !== null ? reopenIdx : path.length - 1;
+    var currentLane = BY_ID[path[activeIdx].id].lane;
     var html = "";
     LANES.forEach(function (L) {
       var visited = path.filter(function (p) { return BY_ID[p.id].lane === L.n; });
@@ -215,8 +233,10 @@
         : (L.n < currentLane || complete ? "skipped" : "pending");
       var items = [];
       visited.forEach(function (p) {
-        var isCur = p === last;
-        items.push(cardHTML(BY_ID[p.id], isCur ? "current" : "done", p.ans));
+        var idx = path.indexOf(p);
+        var state = idx === activeIdx ? (reopenIdx !== null ? "reopen" : "current")
+          : (reopenIdx !== null && idx > reopenIdx ? "stale" : "done");
+        items.push(cardHTML(BY_ID[p.id], state, p.ans, idx));
       });
       if (showAll) {
         var seen = {};
@@ -230,11 +250,11 @@
       else if (status === "skipped") body = '<p class="lane-note">Not needed on your route.</p>';
       else body = '<p class="lane-note">Not reached yet.</p>';
       html += '<section class="lane' + (status === "pending" || status === "skipped" ? " is-idle" : "") + '" aria-label="' + esc(L.t) + '">' +
-        '<div class="lane-label"><span>' + esc(L.t) + "</span>" + (L.sub ? "<small>" + esc(L.sub) + "</small>" : "") + "</div>" +
+        '<div class="lane-label"><span>' + esc(L.t) + (L.sub ? "<br><small>" + esc(L.sub) + "</small>" : "") + "</span></div>" +
         '<div class="lane-body">' + body + "</div></section>";
     });
     chart.innerHTML = html;
-    document.getElementById("back").disabled = path.length <= 1;
+    document.getElementById("back").disabled = path.length <= 1 && reopenIdx === null;
     document.getElementById("reset").disabled = path.length <= 1;
     if (focusCurrent) {
       var c = document.getElementById("current-card");
@@ -256,8 +276,24 @@
   chart.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
+    if (b.hasAttribute("data-reopen")) {
+      reopenIdx = +b.getAttribute("data-reopen");
+      focusCurrent = true;
+      render();
+      return;
+    }
+    if (b.hasAttribute("data-cancel")) { cancelReopen(); return; }
     var last = path[path.length - 1], n = BY_ID[last.id];
     if (b.hasAttribute("data-answer")) {
+      if (reopenIdx !== null) {
+        var step = path[reopenIdx], ro = BY_ID[step.id].options[+b.getAttribute("data-answer")];
+        if (ro.label === step.ans) { cancelReopen(); return; }
+        path = path.slice(0, reopenIdx + 1);
+        step.ans = ro.label;
+        reopenIdx = null;
+        go(ro.next);
+        return;
+      }
       var o = n.options[+b.getAttribute("data-answer")];
       last.ans = o.label;
       go(o.next);
@@ -271,7 +307,17 @@
     }
   });
 
+  function cancelReopen() {
+    reopenIdx = null;
+    focusCurrent = true;
+    render();
+  }
+  chart.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && reopenIdx !== null) cancelReopen();
+  });
+
   document.getElementById("back").addEventListener("click", function () {
+    if (reopenIdx !== null) { cancelReopen(); return; }
     if (path.length <= 1) return;
     path.pop();
     path[path.length - 1].ans = null;
@@ -280,6 +326,7 @@
   });
   document.getElementById("reset").addEventListener("click", function () {
     path = [{ id: "start", ans: null }];
+    reopenIdx = null;
     focusCurrent = true;
     render();
     window.scrollTo({ top: 0 });
